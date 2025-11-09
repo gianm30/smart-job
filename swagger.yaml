@@ -1,0 +1,164 @@
+openapi: 3.0.1
+info:
+  title: OpenAPI definition
+  version: v1
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/user:
+    get:
+      tags:
+        - User
+      operationId: findUsers
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ResponseListGetUserRs'
+        '400':
+          description: Bad request
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ArrayBadRequest'
+
+    post:
+      tags:
+        - User
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreationRq'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ResponseGetUserRs'
+        '400':
+          description: Bad request
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ObjectBadRequest'
+components:
+  schemas:
+    PhoneVo:
+      type: object
+      properties:
+        number:
+          type: string
+          minLength: 1
+          example: "1234567"
+        citycode:
+          type: string
+          minLength: 1
+          example: "1"
+        contrycode:
+          type: string
+          minLength: 1
+          example: "57"
+      required:
+        - citycode
+        - contrycode
+        - number
+    UserCreationRq:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: "John Doe"
+        email:
+          type: string
+          format: email
+          minLength: 1
+          example: "testEmail@hotmail.com"
+        password:
+          type: string
+          minLength: 1
+          example: "Password"
+        phones:
+          type: array
+          items:
+            $ref: '#/components/schemas/PhoneVo'
+          maxItems: 2147483647
+          minItems: 1
+      required:
+        - email
+        - name
+        - password
+        - phones
+    ErrorVo:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Invalid request
+    GetUserRs:
+      type: object
+      properties:
+        id:
+          type: string
+        created:
+          type: string
+          format: date
+        modified:
+          type: string
+          format: date
+        last_login:
+          type: string
+          format: date
+        token:
+          type: string
+        isactive:
+          type: boolean
+    ResponseGetUserRs:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/GetUserRs'
+        errors:
+          type: array
+          items:
+            type: object
+          example: []
+    ObjectBadRequest:
+      type: object
+      properties:
+        data:
+          type: object
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorVo'
+    ResponseListGetUserRs:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/GetUserRs'
+        errors:
+          type: array
+          items:
+            type: object
+          example: []
+    ArrayBadRequest:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+          example: []
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorVo'
